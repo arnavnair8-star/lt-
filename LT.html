@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Two Mode Location Tracker</title>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; }
+    .hidden { display: none; }
+    label, button, input { display: block; margin: 10px 0; }
+  </style>
+</head>
+<body>
+
+<h2>Location Tracker</h2>
+
+<div>
+  <button onclick="showMode('tracker')">1. Track Device</button>
+  <button onclick="showMode('tracked')">2. Be Tracked</button>
+</div>
+
+<div id="trackerMode" class="hidden">
+  <h3>Track a Device</h3>
+  <label for="trackCodeInput">Enter 4-digit code:</label>
+  <input id="trackCodeInput" maxlength="4" pattern="[0-9]{4}" />
+  <button onclick="startTracking()">Start Tracking</button>
+  <div id="trackingStatus"></div>
+</div>
+
+<div id="trackedMode" class="hidden">
+  <h3>Be Tracked</h3>
+  <button onclick="generateCode()">Generate 4-digit code</button>
+  <div>Your tracking code: <span id="generatedCode"></span></div>
+</div>
+
+<hr>
+
+<div>
+  <h3>Disconnect Control</h3>
+  <button onclick="requestDisconnect()">Request Disconnect</button>
+  <div id="disconnectStatus"></div>
+</div>
+
+<script>
+  let trackingCode = null;
+  let trackedCode = null;
+  let disconnectRequestedByTracked = false;
+  let disconnectRequestedByTracker = false;
+
+  function showMode(mode) {
+    document.getElementById('trackerMode').classList.add('hidden');
+    document.getElementById('trackedMode').classList.add('hidden');
+    if (mode === 'tracker') {
+      document.getElementById('trackerMode').classList.remove('hidden');
+    } else if (mode === 'tracked') {
+      document.getElementById('trackedMode').classList.remove('hidden');
+    }
+    document.getElementById('trackingStatus').innerText = '';
+    document.getElementById('generatedCode').innerText = '';
+  }
+
+  function generateCode() {
+    trackedCode = Math.floor(1000 + Math.random() * 9000).toString();
+    document.getElementById('generatedCode').innerText = trackedCode;
+    alert('Share this code with the person who will track you.');
+  }
+
+  function startTracking() {
+    const enteredCode = document.getElementById('trackCodeInput').value;
+    if (!enteredCode.match(/^\d{4}$/)) {
+      alert('Enter a valid 4-digit code.');
+      return;
+    }
+    if (trackedCode === null) {
+      document.getElementById('trackingStatus').innerText = 'No active tracking code generated yet.';
+      return;
+    }
+    if (enteredCode === trackedCode) {
+      trackingCode = enteredCode;
+      document.getElementById('trackingStatus').innerText = `Tracking activated for code: ${trackingCode}`;
+      alert('Tracking started. Location sharing simulation can be added here.');
+    } else {
+      document.getElementById('trackingStatus').innerText = 'Invalid code. Cannot start tracking.';
+    }
+  }
+
+  function requestDisconnect() {
+    if (trackingCode === null && trackedCode === null) {
+      alert('No active tracking session.');
+      return;
+    }
+    if (trackingCode) {
+      disconnectRequestedByTracker = true;
+      document.getElementById('disconnectStatus').innerText = 'Tracker requested disconnect. Waiting for approval by tracked person.';
+    } else if (trackedCode) {
+      disconnectRequestedByTracked = true;
+      document.getElementById('disconnectStatus').innerText = 'Tracked person requested disconnect. Waiting for approval by tracker.';
+    }
+
+    // Simulate approval for demo purposes
+    setTimeout(() => {
+      if (disconnectRequestedByTracked && disconnectRequestedByTracker) {
+        trackingCode = null;
+        trackedCode = null;
+        disconnectRequestedByTracked = false;
+        disconnectRequestedByTracker = false;
+        document.getElementById('disconnectStatus').innerText = 'Both parties approved. Tracking disconnected. Codes must be regenerated to resume.';
+        alert('Tracking stopped by mutual consent.');
+      }
+    }, 2000);
+  }
+</script>
+
+</body>
+</html>
